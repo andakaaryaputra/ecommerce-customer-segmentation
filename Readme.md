@@ -57,7 +57,7 @@ K-Means was executed across $k=2$ to $k=9$ (`n_init=10`, `random_state=42`) on s
 - **Inertia ($k=4$):** `257,131.60`
 - **Silhouette Score ($k=4$, $n=15,000$):** `0.3378`
 - **Davies-Bouldin Index ($k=4$):** `0.9468`
-- **Confusion Matrix Separability Check:** A `DecisionTreeClassifier(max_depth=5, random_state=42)` trained on an 80:20 stratified split ($n=46,714$ test samples) achieved **97.84% accuracy**, confirming well-separated cluster boundaries.
+- **Confusion Matrix Separability Check:** A `DecisionTreeClassifier(max_depth=5, random_state=42)` trained on an 80:20 stratified split ($n=46,714$ test samples) achieved **97.84% accuracy**, confirgit status well-separated cluster boundaries.
 
 ## Customer Segmentation Results
 The 233,566 customers were segmented into 4 distinct clusters:
@@ -100,6 +100,3 @@ RSI-Project/
    ```
 3. Place the raw dataset `kz.csv` in the project root directory.
 4. Open and run all cells in `Analisis_Segmentasi_Pelanggan.ipynb`.
-
-## Author
-Data Analyst Portfolio Project — E-Commerce Customer Segmentation.
