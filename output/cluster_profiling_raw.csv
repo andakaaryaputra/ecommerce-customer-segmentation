@@ -1,0 +1,5 @@
+Klaster,Nama Klaster,Jumlah Pelanggan,Persen Pelanggan (%),Recency Rata-rata,Recency Median,Frequency Rata-rata,Frequency Median,Frequency Maks,Monetary Rata-rata,Monetary Median,Total Belanja,Kontribusi Belanja (%)
+0,Mid-Value Dormant Customers,94857,40.61,113.79,107.0,1.29,1.0,3,520.45,356.42,49368205.72,42.12
+1,Recent / Active Buyers,45895,19.65,14.72,14.0,1.24,1.0,5,291.7,138.87,13387554.75,11.42
+2,High-Value Frequent Customers,31689,13.57,81.67,76.0,4.83,4.0,177,1644.44,1025.36,52110604.07,44.46
+3,Low-Value Inactive Customers,61125,26.17,123.8,115.0,1.1,1.0,6,38.37,32.38,2345666.28,2.0

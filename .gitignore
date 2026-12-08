@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+.venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large Dataset & Generated Large CSVs
+kz.csv
+output/kz_clean.csv
+output/orders_summary.csv
+output/customer_transactions.csv
+output/rfm_table.csv
+output/rfm_transformed.csv
+output/customer_clusters.csv
+output/customer_segmentation_dashboard.csv
+output/customer_segmentation_tableau_id.csv

@@ -1,0 +1,9 @@
+Nama Kolom,Tipe Asli,Tipe Target,Deskripsi,Keterangan
+event_time,object,"datetime64[ns, UTC]",Waktu stempel transaksi tercatat dalam zona waktu UTC,Terdapat anomali timestamp tahun 1970 (Unix Epoch error)
+order_id,string / int64,string,Identitas unik untuk setiap pesanan transaksi,Satu order_id dapat memiliki beberapa baris produk (item)
+product_id,string / int64,string,Identitas unik produk yang dibeli,Tipe teks untuk menjaga presisi kode produk
+category_id,string / float64,string,Pengenal numerik kategori produk,Dapat bernilai kosong pada item yang tidak terkategori
+category_code,object,string,Hirarki taksonomi kategori produk (misal: electronics.smartphone),Memiliki missing value (~23%)
+brand,object,string,Nama merek dagang produk,Memiliki missing value (~19%)
+price,float64,float64,Harga satuan item produk,Harus bernilai positif (> 0) sebagai basis kalkulasi Monetary
+user_id,string / float64,string,Identitas unik pelanggan berupa bilangan bulat 19 digit,Wajib string. Kosong pada ~79% data dan tidak boleh diimputasi

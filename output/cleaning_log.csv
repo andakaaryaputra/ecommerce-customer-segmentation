@@ -1,0 +1,6 @@
+Langkah,Nama Langkah,Kondisi Filter,Baris Dihapus,Sisa Baris,Persentase Retensi (%),Alasan / Catatan
+0,Dataset Mentah (Raw Data),Baseline data kz.csv,0,2633521,100.0,Data awal transaksi item
+1,Pembersihan Missing user_id,user_id.isna(),2069352,564169,21.42,Identitas pelanggan tidak boleh diimputasi demi validitas RFM
+2,Pembersihan Duplikat Penuh,df.duplicated(),674,563495,21.4,Menghapus duplikasi pencatatan transaksi yang identik
+3,Pembersihan Price Tidak Valid,price.isna() | (price <= 0),39,563456,21.4,Nilai transaksi harus > 0 untuk kalkulasi Monetary
+4,Pembersihan Timestamp < 2020,event_time < '2020-01-01',1307,562149,21.35,Menghilangkan anomali stempel waktu Unix Epoch 1970

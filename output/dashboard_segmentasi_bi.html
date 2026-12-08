@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Segmentasi Pelanggan E-Commerce (RFM & K-Means)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --c0: #1976d2;
+      --c1: #388e3c;
+      --c2: #f57c00;
+      --c3: #d32f2f;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    .container { max-width: 1320px; margin: 0 auto; }
+    .header {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 22px; margin-bottom: 16px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .header h1 { margin: 0; font-size: 20px; color: #111827; }
+    .header p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+    .filter-box { display: flex; align-items: center; gap: 10px; }
+    .filter-box label { font-size: 13px; font-weight: 600; color: var(--text); }
+    .filter-box select {
+      padding: 8px 12px; border-radius: 6px; border: 1px solid #cbd5e1;
+      font-size: 13px; background: #fff; cursor: pointer;
+    }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
+    .kpi-value { font-size: 24px; font-weight: 700; margin-top: 6px; color: #111827; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 15px; color: #111827; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .bar-row { margin-bottom: 12px; cursor: pointer; }
+    .bar-row:hover { opacity: 0.88; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { width: 100%; height: 18px; background: #eef2f7; border-radius: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.35s ease; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: #374151; }
+    tr:hover { background: #f9fafb; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 900px) {
+      .kpi-grid, .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Dashboard Segmentasi Pelanggan E-Commerce (RFM &amp; K-Means, k=4)</h1>
+        <p>Periode Data: 5 Januari – 21 November 2020 | Tanggal Referensi: 22 November 2020 | Sumber: customer_segmentation_dashboard.csv</p>
+      </div>
+      <div class="filter-box">
+        <label for="clusterFilter">Filter Segmen:</label>
+        <select id="clusterFilter" onchange="renderDashboard()">
+          <option value="all">Semua Klaster (233.566 Pelanggan)</option>
+          <option value="0">Klaster 0 — Mid-Value Dormant Customers</option>
+          <option value="1">Klaster 1 — Recent / Active Buyers</option>
+          <option value="2">Klaster 2 — High-Value Frequent Customers</option>
+          <option value="3">Klaster 3 — Low-Value Inactive Customers</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Pelanggan</div>
+        <div class="kpi-value" id="kpiCustomers">233.566</div>
+        <div class="kpi-sub" id="kpiCustPct">100,00% dari total populasi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total Nilai Belanja (Monetary)</div>
+        <div class="kpi-value" id="kpiTotalMonetary">117.212.030,82</div>
+        <div class="kpi-sub" id="kpiMonPct">100,00% dari total transaksi</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rata-rata Monetary / Pelanggan</div>
+        <div class="kpi-value" id="kpiAvgMonetary">501,84</div>
+        <div class="kpi-sub" id="kpiMedMonetary">Median: 208,31</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rata-rata Recency &amp; Frequency</div>
+        <div class="kpi-value" id="kpiAvgRF">92,58 hr | 1,71x</div>
+        <div class="kpi-sub" id="kpiMedRF">Median: 83 hr | 1,0x</div>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="panel">
+        <h2>1. Distribusi Pelanggan per Klaster</h2>
+        <div id="distChart"></div>
+        <div class="note">Klik salah satu batang atau gunakan dropdown di atas untuk memfilter segmen.</div>
+      </div>
+      <div class="panel">
+        <h2>2. Kontribusi Nilai Belanja (Monetary) per Klaster</h2>
+        <div id="monShareChart"></div>
+        <div class="note">Persentase dihitung terhadap total keseluruhan Monetary (117.212.030,82).</div>
+      </div>
+    </div>
+
+    <div class="row-3">
+      <div class="panel">
+        <h2>3a. Perbandingan Rata-rata Recency (Hari)</h2>
+        <div id="recencyChart"></div>
+      </div>
+      <div class="panel">
+        <h2>3b. Perbandingan Rata-rata Frequency (Pesanan)</h2>
+        <div id="frequencyChart"></div>
+      </div>
+      <div class="panel">
+        <h2>3c. Perbandingan Rata-rata Monetary</h2>
+        <div id="monetaryChart"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Ringkasan Profil Kuantitatif Klaster (Nilai Asli RFM)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Klaster</th>
+            <th>Pelanggan</th>
+            <th>% Pelanggan</th>
+            <th>Avg Recency</th>
+            <th>Med Recency</th>
+            <th>Avg Frequency</th>
+            <th>Med Frequency</th>
+            <th>Avg Monetary</th>
+            <th>Med Monetary</th>
+            <th>% Monetary</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const clusterData = [
+      { id: 0, name: "Mid-Value Dormant Customers", color: "#1976d2", count: 94857, pctCust: 40.61, avgR: 113.79, medR: 107.0, avgF: 1.29, medF: 1.0, avgM: 520.45, medM: 356.42, totalM: 49368205.72, pctMon: 42.12 },
+      { id: 1, name: "Recent / Active Buyers", color: "#388e3c", count: 45895, pctCust: 19.65, avgR: 14.72, medR: 14.0, avgF: 1.24, medF: 1.0, avgM: 291.70, medM: 138.87, totalM: 13387554.75, pctMon: 11.42 },
+      { id: 2, name: "High-Value Frequent Customers", color: "#f57c00", count: 31689, pctCust: 13.57, avgR: 81.67, medR: 76.0, avgF: 4.83, medF: 4.0, avgM: 1644.44, medM: 1025.36, totalM: 52110604.07, pctMon: 44.46 },
+      { id: 3, name: "Low-Value Inactive Customers", color: "#d32f2f", count: 61125, pctCust: 26.17, avgR: 123.80, medR: 115.0, avgF: 1.10, medF: 1.0, avgM: 38.37, medM: 32.38, totalM: 2345666.28, pctMon: 2.00 }
+    ];
+
+    const overall = { count: 233566, totalM: 117212030.82, avgM: 501.84, medM: 208.31, avgR: 92.58, medR: 83.0, avgF: 1.71, medF: 1.0 };
+
+    const fmtInt = n => n.toLocaleString("id-ID");
+    const fmtDec = n => n.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function selectCluster(id) {
+      const sel = document.getElementById("clusterFilter");
+      sel.value = (sel.value === String(id)) ? "all" : String(id);
+      renderDashboard();
+    }
+
+    function renderBarList(containerId, items, valFn, labelFn, maxVal, activeId) {
+      const el = document.getElementById(containerId);
+      el.innerHTML = items.map(c => {
+        const val = valFn(c);
+        const w = (val / maxVal) * 100;
+        const opacity = (activeId === "all" || Number(activeId) === c.id) ? "1" : "0.28";
+        return `
+          <div class="bar-row" style="opacity:${opacity}" onclick="selectCluster(${c.id})">
+            <div class="bar-meta">
+              <span><span class="dot" style="background:${c.color}"></span>K${c.id}: ${c.name}</span>
+              <span>${labelFn(c)}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${w.toFixed(1)}%; background:${c.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDashboard() {
+      const activeId = document.getElementById("clusterFilter").value;
+      if (activeId === "all") {
+        document.getElementById("kpiCustomers").textContent = fmtInt(overall.count);
+        document.getElementById("kpiCustPct").textContent = "100,00% dari total populasi";
+        document.getElementById("kpiTotalMonetary").textContent = fmtDec(overall.totalM);
+        document.getElementById("kpiMonPct").textContent = "100,00% dari total transaksi";
+        document.getElementById("kpiAvgMonetary").textContent = fmtDec(overall.avgM);
+        document.getElementById("kpiMedMonetary").textContent = "Median: " + fmtDec(overall.medM);
+        document.getElementById("kpiAvgRF").textContent = fmtDec(overall.avgR) + " hr | " + fmtDec(overall.avgF) + "x";
+        document.getElementById("kpiMedRF").textContent = "Median: " + overall.medR + " hr | " + fmtDec(overall.medF) + "x";
+      } else {
+        const c = clusterData.find(x => x.id === Number(activeId));
+        document.getElementById("kpiCustomers").textContent = fmtInt(c.count);
+        document.getElementById("kpiCustPct").textContent = fmtDec(c.pctCust) + "% dari total populasi";
+        document.getElementById("kpiTotalMonetary").textContent = fmtDec(c.totalM);
+        document.getElementById("kpiMonPct").textContent = fmtDec(c.pctMon) + "% dari total transaksi";
+        document.getElementById("kpiAvgMonetary").textContent = fmtDec(c.avgM);
+        document.getElementById("kpiMedMonetary").textContent = "Median: " + fmtDec(c.medM);
+        document.getElementById("kpiAvgRF").textContent = fmtDec(c.avgR) + " hr | " + fmtDec(c.avgF) + "x";
+        document.getElementById("kpiMedRF").textContent = "Median: " + c.medR + " hr | " + fmtDec(c.medF) + "x";
+      }
+
+      renderBarList("distChart", clusterData, c => c.count, c => `${fmtInt(c.count)} (${fmtDec(c.pctCust)}%)`, 94857, activeId);
+      renderBarList("monShareChart", clusterData, c => c.pctMon, c => `${fmtDec(c.pctMon)}% (${fmtDec(c.totalM / 1e6)} Jt)`, 44.46, activeId);
+      renderBarList("recencyChart", clusterData, c => c.avgR, c => `${fmtDec(c.avgR)} hr`, 123.80, activeId);
+      renderBarList("frequencyChart", clusterData, c => c.avgF, c => `${fmtDec(c.avgF)}x`, 4.83, activeId);
+      renderBarList("monetaryChart", clusterData, c => c.avgM, c => fmtDec(c.avgM), 1644.44, activeId);
+
+      const tbody = document.getElementById("summaryTableBody");
+      tbody.innerHTML = clusterData.map(c => {
+        const opacity = (activeId === "all" || Number(activeId) === c.id) ? "1" : "0.35";
+        return `
+          <tr style="opacity:${opacity}; cursor:pointer;" onclick="selectCluster(${c.id})">
+            <td><span class="dot" style="background:${c.color}"></span><b>Klaster ${c.id}</b> — ${c.name}</td>
+            <td>${fmtInt(c.count)}</td>
+            <td>${fmtDec(c.pctCust)}%</td>
+            <td>${fmtDec(c.avgR)}</td>
+            <td>${c.medR}</td>
+            <td>${fmtDec(c.avgF)}</td>
+            <td>${fmtDec(c.medF)}</td>
+            <td>${fmtDec(c.avgM)}</td>
+            <td>${fmtDec(c.medM)}</td>
+            <td><b>${fmtDec(c.pctMon)}%</b></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    renderDashboard();
+  </script>
+</body>
+</html>
